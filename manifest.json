@@ -1,0 +1,9 @@
+{
+  "name": "OpsControl IA",
+  "short_name": "OpsControl IA",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "description": "Sistema de controle operacional com usuários, operações, tanques, fluidos, granéis, lote e IA."
+}

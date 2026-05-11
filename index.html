@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OpsControl IA - Controle Operacional</title>
+  <style>
+    :root{
+      --bg:#f4f7fb; --card:#ffffff; --text:#101828; --muted:#667085; --line:#e5e7eb;
+      --dark:#0f172a; --dark2:#1e293b; --primary:#0f172a; --blue:#2563eb;
+      --green:#16a34a; --amber:#d97706; --red:#dc2626; --soft:#f8fafc;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+    button,input,select,textarea{font-family:inherit}
+    .hidden{display:none!important}
+    .login-page{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;background:linear-gradient(135deg,#0f172a,#1d4ed8)}
+    .login-hero{padding:60px;color:white;display:flex;flex-direction:column;justify-content:center}
+    .login-hero h1{font-size:48px;margin:0 0 16px;letter-spacing:-1px}
+    .login-hero p{font-size:18px;color:#dbeafe;max-width:680px;line-height:1.7}
+    .hero-grid{margin-top:32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:720px}
+    .hero-card{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:18px;backdrop-filter:blur(8px)}
+    .hero-card strong{display:block;margin-bottom:6px}
+    .login-box-wrap{display:flex;align-items:center;justify-content:center;padding:28px}
+    .login-box{background:white;border-radius:28px;padding:34px;box-shadow:0 25px 80px rgba(15,23,42,.35);width:min(430px,100%)}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+    .brand-icon{width:48px;height:48px;border-radius:16px;background:#0f172a;color:#fff;display:grid;place-items:center;font-size:24px}
+    .brand h2{margin:0;font-size:23px}.brand span{color:var(--muted);font-size:13px}
+    label{display:block;font-weight:700;font-size:13px;margin:14px 0 7px}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 13px;background:white;outline:none;color:var(--text)}
+    textarea{min-height:92px;resize:vertical}
+    input:focus,select:focus,textarea:focus{border-color:#94a3b8;box-shadow:0 0 0 4px rgba(148,163,184,.18)}
+    .btn{border:none;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer;background:var(--primary);color:white;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(15,23,42,.18)}
+    .btn.secondary{background:#fff;color:#0f172a;border:1px solid var(--line)}
+    .btn.blue{background:#2563eb}.btn.green{background:#16a34a}.btn.red{background:#dc2626}
+    .btn.full{width:100%;margin-top:20px}
+    .hint{font-size:12px;color:var(--muted);line-height:1.6;background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:16px;margin-top:16px}
+    .app{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+    .sidebar{background:#0f172a;color:white;padding:22px;position:sticky;top:0;height:100vh;overflow:auto}
+    .sidebar .brand{margin-bottom:28px}.sidebar .brand-icon{background:#fff;color:#0f172a}.sidebar .brand span{color:#94a3b8}
+    .nav{display:flex;flex-direction:column;gap:8px}
+    .nav button{border:none;background:transparent;color:#cbd5e1;text-align:left;border-radius:16px;padding:13px 14px;cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:center}
+    .nav button.active,.nav button:hover{background:#fff;color:#0f172a}
+    .side-note{margin-top:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:16px;color:#cbd5e1;font-size:13px;line-height:1.6}
+    .main{min-width:0}
+    .topbar{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:18px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+    .topbar h1{margin:0;font-size:22px}.topbar p{margin:3px 0 0;color:var(--muted);font-size:13px}
+    .top-actions{display:flex;align-items:center;gap:10px}.user-pill{border:1px solid var(--line);border-radius:999px;padding:10px 13px;background:#fff;font-size:13px;color:#475569}
+    .content{padding:26px}
+    .grid{display:grid;gap:18px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:22px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 8px 30px rgba(15,23,42,.04)}
+    .card.pad{padding:20px}.card h3{margin:0 0 4px}.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:12px}
+    .stat{padding:20px}.stat-top{display:flex;justify-content:space-between;gap:12px}.stat-icon{width:44px;height:44px;border-radius:16px;background:#f1f5f9;display:grid;place-items:center;font-size:23px}.stat-value{font-size:30px;font-weight:900;margin-top:8px}
+    .two{grid-template-columns:2fr 1fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+    .toolbar .left{display:flex;gap:10px;flex-wrap:wrap}.toolbar input,.toolbar select{width:auto;min-width:190px}
+    table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);padding:12px}td{border-bottom:1px solid #f1f5f9;padding:13px 12px;vertical-align:middle}tr:hover td{background:#fbfdff}
+    .badge{display:inline-flex;border-radius:999px;padding:6px 10px;font-weight:800;font-size:11px;white-space:nowrap}
+    .badge.green{background:#dcfce7;color:#166534}.badge.blue{background:#dbeafe;color:#1d4ed8}.badge.amber{background:#fef3c7;color:#92400e}.badge.red{background:#fee2e2;color:#991b1b}.badge.gray{background:#f1f5f9;color:#334155}
+    .progress{height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden;min-width:90px}.progress b{display:block;height:100%;background:#0f172a;border-radius:999px}
+    .module-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}
+    .module-title h2{margin:0;font-size:28px}.module-title p{margin:4px 0 0;color:var(--muted)}
+    .form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.form-grid .wide{grid-column:span 3}
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:24px;z-index:40}
+    .modal-box{background:white;border-radius:26px;width:min(920px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 100px rgba(15,23,42,.35)}
+    .modal-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    .modal-body{padding:22px}.modal-foot{padding:18px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+    .xbtn{border:none;background:#f1f5f9;border-radius:12px;padding:9px 12px;cursor:pointer;font-weight:900}
+    .tank-card{padding:18px}.tank-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.tank-volume{margin-top:18px}.tank-volume .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}
+    .ai-layout{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+    .chat{height:520px;display:flex;flex-direction:column}.messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}.msg{max-width:82%;border-radius:18px;padding:12px 14px;line-height:1.55;font-size:14px}.msg.ai{align-self:flex-start;background:#f1f5f9;color:#334155}.msg.user{align-self:flex-end;background:#0f172a;color:white}
+    .chat-input{border-top:1px solid var(--line);display:flex;gap:10px;padding:14px}.chat-input input{flex:1}
+    .quick button{width:100%;margin-bottom:9px;text-align:left;justify-content:flex-start;background:#fff;color:#0f172a;border:1px solid var(--line)}
+    .report-box{background:#f8fafc;border:1px solid var(--line);border-radius:18px;padding:16px;white-space:pre-wrap;line-height:1.55;font-size:13px}
+    .cards-list{display:grid;gap:12px}
+    .notice{border-left:4px solid #2563eb;background:#eff6ff;color:#1e40af;padding:14px;border-radius:16px;margin-bottom:18px;font-size:13px;line-height:1.6}
+    .mobile-menu{display:none}
+    .action-row{display:flex;gap:6px;flex-wrap:wrap}
+    .mini{padding:7px 9px!important;border-radius:10px!important;font-size:12px!important}
+    body.dark-mode{--bg:#020617;--card:#0f172a;--text:#e5e7eb;--muted:#94a3b8;--line:#1e293b;--soft:#111827;background:#020617;color:#e5e7eb}
+    body.dark-mode .topbar{background:rgba(15,23,42,.88)}
+    body.dark-mode input, body.dark-mode select, body.dark-mode textarea{background:#020617;color:#e5e7eb;border-color:#334155}
+    body.dark-mode table tr:hover td{background:#111827}
+    body.dark-mode td{border-bottom-color:#1e293b}
+    body.dark-mode .report-box, body.dark-mode .hint, body.dark-mode .notice{background:#020617;border-color:#334155}
+    body.dark-mode .btn.secondary{background:#020617;color:#e5e7eb;border-color:#334155}
+    @media(max-width:1050px){
+      .app{grid-template-columns:1fr}.sidebar{position:fixed;left:0;top:0;z-index:30;transform:translateX(-100%);transition:.2s;width:290px}.sidebar.open{transform:translateX(0)}
+      .mobile-menu{display:inline-flex}.stats,.two,.three,.ai-layout{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}
+      .login-page{grid-template-columns:1fr}.login-hero{padding:34px}.login-hero h1{font-size:34px}.hero-grid{grid-template-columns:1fr}.topbar{padding:14px}.content{padding:16px}
+    }
+  </style>
+</head>
+<body>
+  <section id="loginPage" class="login-page">
+    <div class="login-hero">
+      <h1>OpsControl IA</h1>
+      <p>Sistema de controle operacional para equipe: operações, tanques, carretas, QHSE, relatórios automáticos e agente virtual IA para apoiar a tomada de decisão.</p>
+      <div class="hero-grid">
+        <div class="hero-card"><strong>📊 Dashboard</strong><span>Operações ativas, pendências e indicadores.</span></div>
+        <div class="hero-card"><strong>🤖 Agente IA</strong><span>Gera passagem de serviço, checklists e resumos.</span></div>
+        <div class="hero-card"><strong>🛢️ Tanques e Silos</strong><span>Controle de volume, produto, fase e status.</span></div>
+        <div class="hero-card"><strong>🛡️ QHSE</strong><span>DDS, APR, inspeções, cartões e ações.</span></div>
+      </div>
+    </div>
+    <div class="login-box-wrap">
+      <div class="login-box">
+        <div class="brand">
+          <div class="brand-icon">⚙️</div>
+          <div><h2>Entrar no sistema</h2><span>B-Port LMP • Controle Operacional</span></div>
+        </div>
+        <label>E-mail</label>
+        <input id="loginEmail" value="admin@opscontrol.com" />
+        <label>Senha</label>
+        <input id="loginPass" type="password" value="123456" />
+        <button class="btn full" onclick="login()">Acessar painel</button>
+        <div class="hint">
+          <b>Acesso demo:</b><br>
+          admin@opscontrol.com / 123456<br>
+          lider@opscontrol.com / 123456<br>
+          operador@opscontrol.com / 123456
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="appPage" class="app hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⚙️</div>
+        <div><h2>OpsControl IA</h2><span>B-Port LMP</span></div>
+      </div>
+      <nav class="nav">
+        <button class="active" data-page="dashboard" onclick="showPage('dashboard')">📊 Dashboard</button>
+        <button data-page="operacoes" onclick="showPage('operacoes')">🚢 Operações</button>
+        <button data-page="tanques" onclick="showPage('tanques')">🛢️ Tanques</button>
+        <button data-page="carretas" onclick="showPage('carretas')">🚛 Carretas</button>
+        <button data-page="qhse" onclick="showPage('qhse')">🛡️ QHSE</button>
+        <button data-page="relatorios" onclick="showPage('relatorios')">📄 Relatórios</button>
+        <button data-page="equipe" onclick="showPage('equipe')">👥 Equipe</button>
+        <button data-page="usuarios" onclick="showPage('usuarios')">🔐 Usuários</button>
+        <button data-page="configuracoes" onclick="showPage('configuracoes')">⚙️ Configurações</button>
+        <button data-page="ia" onclick="showPage('ia')">🤖 Agente IA</button>
+        <button onclick="exportData()">💾 Exportar dados</button>
+        <button onclick="logout()">🚪 Sair</button>
+      </nav>
+      <div class="side-note">
+        <b>Perfis de acesso</b><br>
+        Administrador, Líder, Operação, Logística, QHSE e Visualização.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <button class="btn secondary mobile-menu" onclick="toggleMenu()">☰</button>
+          <h1>Controle Operacional com Agentes IA</h1>
+          <p>Use no computador, tablet ou celular. Dados salvos localmente neste navegador.</p>
+        </div>
+        <div class="top-actions">
+          <span id="userPill" class="user-pill">Usuário</span>
+          <button class="btn secondary" onclick="openModal('helpModal')">Ajuda</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div id="page-dashboard" class="page"></div>
+        <div id="page-operacoes" class="page hidden"></div>
+        <div id="page-tanques" class="page hidden"></div>
+        <div id="page-carretas" class="page hidden"></div>
+        <div id="page-qhse" class="page hidden"></div>
+        <div id="page-relatorios" class="page hidden"></div>
+        <div id="page-equipe" class="page hidden"></div>
+        <div id="page-usuarios" class="page hidden"></div>
+        <div id="page-configuracoes" class="page hidden"></div>
+        <div id="page-ia" class="page hidden"></div>
+      </section>
+    </main>
+  </section>
+
+  <div id="recordModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="modalTitle">Novo registro</h3><button class="xbtn" onclick="closeModal('recordModal')">X</button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot">
+        <button class="btn secondary" onclick="closeModal('recordModal')">Cancelar</button>
+        <button class="btn green" onclick="saveRecord()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Como colocar sua equipe para acessar</h3><button class="xbtn" onclick="closeModal('helpModal')">X</button></div>
+      <div class="modal-body">
+        <div class="notice">
+          Esta é uma versão pronta em HTML, funcionando direto no navegador. Para acesso real da equipe pela internet, hospede o arquivo no Netlify, Vercel, GitHub Pages ou servidor da empresa.
+        </div>
+        <p><b>Passo rápido:</b></p>
+        <ol>
+          <li>Extraia o arquivo ZIP.</li>
+          <li>Abra o arquivo <b>index.html</b> no navegador.</li>
+          <li>Para acesso por link, publique esse index.html em uma hospedagem gratuita.</li>
+          <li>Para multiusuário com banco de dados real, conecte depois com Supabase ou Firebase.</li>
+        </ol>
+        <p><b>Acesso demo:</b> admin@opscontrol.com / 123456</p>
+      </div>
+      <div class="modal-foot"><button class="btn" onclick="closeModal('helpModal')">Entendi</button></div>
+    </div>
+  </div>
+
+<script>
+const defaultData = {
+  settings: {
+    nomeSistema: "OpsControl IA",
+    unidade: "B-Port LMP",
+    empresa: "SLB / Operações",
+    tema: "Claro",
+    clientePadrao: "Petrobras",
+    permitirExclusao: "Sim",
+    assinaturaRelatorio: "Controle Operacional B-Port LMP",
+    mensagemPadrao: "Manter registro de horários, fotos, inspeções, QAQC e comunicação com a embarcação.",
+    clientes: ["Petrobras","Equinor","PRIO","Shell","Total","Petronas","Trident","SLB"],
+    produtos: ["Barita","Bentonita","Calcita 2-44","Calcita 40","Cimento","Brine 9.3 ppg","Brine 9.9 ppg","WB Premix 9.0 ppg","Glydril 9.7 ppg","SBM Rheliant 9.6 ppg","Olefina","Glicerina","FNC"],
+    fases: ["Phase #1 — WBM","Phase #2 — SBM","Bulk","Tank"]
+  },
+  users: [
+    {id:"USR-001",nome:"Administrador",email:"admin@opscontrol.com",senha:"123456",perfil:"Administrador",status:"Ativo",ultimoAcesso:""},
+    {id:"USR-002",nome:"Líder Operacional",email:"lider@opscontrol.com",senha:"123456",perfil:"Líder",status:"Ativo",ultimoAcesso:""},
+    {id:"USR-003",nome:"Operador Demo",email:"operador@opscontrol.com",senha:"123456",perfil:"Operação",status:"Ativo",ultimoAcesso:""}
+  ],
+  operations: [
+    {id:"OP-0426",data:"11/05/2026",cliente:"Equinor",embarcacao:"Titus Tide",produto:"Barita",quantidade:"176 ton",fase:"Bulk",status:"Atendendo",responsavel:"Victor Hugo",risco:"Médio",progresso:68,observacao:"Fornecimento em andamento. Confirmar PSV/silos antes da troca de linha."},
+    {id:"OP-0427",data:"11/05/2026",cliente:"Petrobras",embarcacao:"Skandi Salvador",produto:"Brine 9.3 ppg",quantidade:"850 bbl",fase:"Phase #1 — WBM",status:"Aguardando",responsavel:"João Lukas",risco:"Baixo",progresso:0,observacao:"Aguardando liberação da embarcação."},
+    {id:"OP-0428",data:"12/05/2026",cliente:"Shell",embarcacao:"Far Sovereign",produto:"SBM Rheliant 9.6 ppg",quantidade:"1.200 bbl",fase:"Phase #2 — SBM",status:"Programada",responsavel:"Luiz Filipe",risco:"Alto",progresso:0,observacao:"Validar FFR, QAQC e APR antes do início."}
+  ],
+  tanks: [
+    {tag:"TK-001",fase:"WBM",produto:"Brine 9.3 ppg",volume:720,capacidade:1000,status:"Liberado"},
+    {tag:"TK-002",fase:"WBM",produto:"WB Premix 9.0 ppg",volume:410,capacidade:1000,status:"Em circulação"},
+    {tag:"TK-010",fase:"SBM",produto:"SBM Rheliant 9.6 ppg",volume:930,capacidade:1000,status:"Aguardando QAQC"},
+    {tag:"TK-011",fase:"SBM",produto:"Olefina",volume:640,capacidade:1000,status:"Bloqueado"}
+  ],
+  trucks: [
+    {data:"11/05/2026",tipo:"Bulk",cliente:"PRIO",material:"Barita",placa:"RJA-2E45",nf:"NF 88921",mrt:"MRT-1001",status:"Recebida"},
+    {data:"11/05/2026",tipo:"Tank",cliente:"SLB",material:"Olefina",placa:"KWT-7C91",nf:"NF 88922",mrt:"MRT-1002",status:"Em inspeção"},
+    {data:"12/05/2026",tipo:"Bulk",cliente:"Petrobras",material:"Calcita 40",placa:"LRM-1D33",nf:"NF 88923",mrt:"MRT-1003",status:"Programada"}
+  ],
+  qhse: [
+    {item:"DDS realizado",status:"Concluído",responsavel:"Victor Hugo",detalhe:"Equipe operacional e logística"},
+    {item:"APR da operação",status:"Pendente",responsavel:"Líder do turno",detalhe:"Aguardando validação do líder"},
+    {item:"Inspeção de mangote",status:"Concluído",responsavel:"Operação",detalhe:"Certificado válido"},
+    {item:"Cartão QHSE",status:"Aberto",responsavel:"QHSE",detalhe:"Housekeeping no laboratório"}
+  ],
+  team: [
+    {nome:"Victor Hugo",funcao:"Líder de Turno",turno:"07h às 19h",acesso:"Supervisor",status:"Ativo"},
+    {nome:"João Lukas",funcao:"Operador",turno:"19h às 07h",acesso:"Operação",status:"Ativo"},
+    {nome:"Lucas Fonseca",funcao:"Logística",turno:"19h às 07h",acesso:"Logística",status:"Ativo"},
+    {nome:"Ronaldo",funcao:"Operador",turno:"07h às 19h",acesso:"Operação",status:"Ativo"}
+  ]
+};
+let db = JSON.parse(localStorage.getItem("opscontrol_db") || "null") || defaultData;
+if(!db.users){ db.users = defaultData.users; }
+if(!db.settings){ db.settings = defaultData.settings; }
+db.settings.clientes = db.settings.clientes || defaultData.settings.clientes;
+db.settings.produtos = db.settings.produtos || defaultData.settings.produtos;
+db.settings.fases = db.settings.fases || defaultData.settings.fases;
+localStorage.setItem("opscontrol_db", JSON.stringify(db));
+let currentPage = "dashboard";
+let currentType = null;
+let editIndex = null;
+
+function persist(){ localStorage.setItem("opscontrol_db", JSON.stringify(db)); applySettings(); }
+function applySettings(){
+  const s = db.settings || defaultData.settings;
+  document.title = (s.nomeSistema || "OpsControl IA") + " - Controle Operacional";
+  document.body.classList.toggle("dark-mode", s.tema === "Escuro");
+  document.querySelectorAll(".brand h2").forEach(el => el.textContent = s.nomeSistema || "OpsControl IA");
+  document.querySelectorAll(".brand span").forEach(el => el.textContent = s.unidade || "B-Port LMP");
+}
+function currentUser(){
+  const email = localStorage.getItem("opscontrol_user");
+  return (db.users || []).find(u => u.email === email) || null;
+}
+function canManageUsers(){
+  const u = currentUser();
+  return u && u.perfil === "Administrador";
+}
+function canWrite(){
+  const u = currentUser();
+  return u && ["Administrador","Líder","Operação","Logística","QHSE"].includes(u.perfil);
+}
+function login(){
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const pass = document.getElementById("loginPass").value.trim();
+  const user = (db.users || []).find(u => u.email.toLowerCase() === email && u.senha === pass);
+  if(!user){ alert("E-mail ou senha inválidos."); return; }
+  if(user.status !== "Ativo"){ alert("Usuário inativo. Fale com o administrador."); return; }
+  user.ultimoAcesso = new Date().toLocaleString("pt-BR");
+  persist();
+  localStorage.setItem("opscontrol_user", user.email);
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("appPage").classList.remove("hidden");
+  document.getElementById("userPill").textContent = `${user.nome} • ${user.perfil}`;
+  renderAll();
+}
+function logout(){
+  localStorage.removeItem("opscontrol_user");
+  document.getElementById("appPage").classList.add("hidden");
+  document.getElementById("loginPage").classList.remove("hidden");
+}
+function toggleMenu(){ document.getElementById("sidebar").classList.toggle("open"); }
+function showPage(page){
+  currentPage = page;
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  document.getElementById("page-"+page).classList.remove("hidden");
+  document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active", b.dataset.page===page));
+  document.getElementById("sidebar").classList.remove("open");
+  renderAll();
+}
+function badge(status){
+  let c="gray";
+  if(["Concluído","Recebida","Liberado","Ativo"].includes(status)) c="green";
+  if(["Atendendo","Em circulação","Em inspeção"].includes(status)) c="blue";
+  if(["Pendente","Aguardando","Aguardando QAQC","Programada"].includes(status)) c="amber";
+  if(["Bloqueado","Aberto","Cancelada"].includes(status)) c="red";
+  return `<span class="badge ${c}">${status}</span>`;
+}
+function progress(v){ return `<div class="progress"><b style="width:${Number(v)||0}%"></b></div>`; }
+function clientesOptions(selected=""){
+  const list = (db.settings && db.settings.clientes) ? db.settings.clientes : ["Petrobras","Equinor","PRIO","Shell","Total","Petronas","Trident","SLB"];
+  return list.map(x=>`<option ${x===selected?"selected":""}>${x}</option>`).join("");
+}
+function productOptions(selected=""){
+  const list = (db.settings && db.settings.produtos) ? db.settings.produtos : [];
+  return list.map(x=>`<option ${x===selected?"selected":""}>${x}</option>`).join("");
+}
+function faseOptions(selected=""){
+  const list = (db.settings && db.settings.fases) ? db.settings.fases : ["Phase #1 — WBM","Phase #2 — SBM","Bulk","Tank"];
+  return list.map(x=>`<option ${x===selected?"selected":""}>${x}</option>`).join("");
+}
+function renderDashboard(){
+  const active = db.operations.filter(o=>o.status==="Atendendo").length;
+  const scheduled = db.operations.filter(o=>["Programada","Aguardando"].includes(o.status)).length;
+  const alerts = db.qhse.filter(x=>["Pendente","Aberto"].includes(x.status)).length + db.tanks.filter(x=>["Bloqueado","Aguardando QAQC"].includes(x.status)).length;
+  const volume = db.tanks.reduce((a,b)=>a+(Number(b.volume)||0),0);
+  document.getElementById("page-dashboard").innerHTML = `
+    <div class="grid stats">
+      <div class="card stat"><div class="stat-top"><div><div class="muted small">Operações ativas</div><div class="stat-value">${active}</div><div class="muted tiny">Acompanhamento em tempo real</div></div><div class="stat-icon">🚢</div></div></div>
+      <div class="card stat"><div class="stat-top"><div><div class="muted small">Programadas</div><div class="stat-value">${scheduled}</div><div class="muted tiny">Próximas demandas</div></div><div class="stat-icon">📅</div></div></div>
+      <div class="card stat"><div class="stat-top"><div><div class="muted small">Alertas</div><div class="stat-value">${alerts}</div><div class="muted tiny">Pendências que exigem ação</div></div><div class="stat-icon">⚠️</div></div></div>
+      <div class="card stat"><div class="stat-top"><div><div class="muted small">Volume monitorado</div><div class="stat-value">${volume}</div><div class="muted tiny">bbl cadastrados em tanques</div></div><div class="stat-icon">🛢️</div></div></div>
+    </div>
+    <div class="grid two">
+      <div class="card pad">
+        <div class="toolbar"><div><h3>Operações do dia</h3><div class="muted small">Visão rápida para passagem de serviço</div></div><button class="btn" onclick="openRecord('operations')">Nova operação</button></div>
+        ${tableOperations(db.operations.slice(0,5))}
+      </div>
+      <div class="card pad">
+        <h3>Resumo da IA</h3><p class="muted small">Análise automática das pendências</p>
+        <div class="cards-list" style="margin-top:14px">
+          <div class="report-box">A operação em andamento precisa manter controle de pressão, conferência de PSV/silo e registro de início/fim por etapa.</div>
+          <div class="report-box">Pendências críticas: APR pendente, cartões QHSE abertos e tanques aguardando QAQC.</div>
+          <div class="report-box">Antes de nova operação SBM: validar FFR, mangotes, QAQC, APR, DDS e comunicação com embarcação.</div>
+        </div>
+      </div>
+    </div>`;
+}
+function tableOperations(data){
+  return `<div style="overflow:auto"><table><thead><tr><th>ID</th><th>Data</th><th>Cliente</th><th>Embarcação</th><th>Produto</th><th>Qtd.</th><th>Fase</th><th>Status</th><th>Prog.</th></tr></thead><tbody>
+  ${data.map((o,i)=>`<tr><td><b>${o.id}</b></td><td>${o.data}</td><td>${o.cliente}</td><td>${o.embarcacao}</td><td>${o.produto}</td><td>${o.quantidade}</td><td>${o.fase}</td><td>${badge(o.status)}</td><td>${progress(o.progresso)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function renderOperations(){
+  document.getElementById("page-operacoes").innerHTML = `
+    <div class="module-title"><div><h2>🚢 Controle de Operações</h2><p>Load, backload, fabricação, transferências e passagem de serviço.</p></div><button class="btn" onclick="openRecord('operations')">Nova operação</button></div>
+    <div class="card pad">${tableOperationsEditable(db.operations)}</div>`;
+}
+function tableOperationsEditable(data){
+  return `<div style="overflow:auto"><table><thead><tr><th>ID</th><th>Data</th><th>Cliente</th><th>Embarcação</th><th>Produto</th><th>Qtd.</th><th>Fase</th><th>Status</th><th>Prog.</th><th>Ações</th></tr></thead><tbody>
+  ${data.map((o,i)=>`<tr><td><b>${o.id}</b></td><td>${o.data}</td><td>${o.cliente}</td><td>${o.embarcacao}</td><td>${o.produto}</td><td>${o.quantidade}</td><td>${o.fase}</td><td>${badge(o.status)}</td><td>${progress(o.progresso)}</td><td><div class="action-row"><button class="btn secondary mini" onclick="editRecord('operations',${i})">Editar</button><button class="btn red mini" onclick="deleteRecord('operations',${i})">Excluir</button></div></td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function renderTanks(){
+  document.getElementById("page-tanques").innerHTML = `
+    <div class="module-title"><div><h2>🛢️ Controle de Tanques</h2><p>Inventário por tag, fase, produto, volume, capacidade e status.</p></div><button class="btn" onclick="openRecord('tanks')">Novo tanque</button></div>
+    <div class="grid three">
+      ${db.tanks.map((t,i)=>`
+        <div class="card tank-card">
+          <div class="tank-head"><div><h3>${t.tag}</h3><div class="muted small">${t.fase} • ${t.produto}</div></div>${badge(t.status)}</div>
+          <div class="tank-volume"><div class="row"><span>Volume</span><b>${t.volume}/${t.capacidade} bbl</b></div>${progress((Number(t.volume)/Number(t.capacidade))*100)}</div>
+          <div class="action-row" style="margin-top:16px">
+            <button class="btn secondary mini" onclick="editRecord('tanks',${i})">Editar</button>
+            <button class="btn red mini" onclick="deleteRecord('tanks',${i})">Excluir</button>
+          </div>
+        </div>`).join("")}
+    </div>`;
+}
+function renderTrucks(){
+  document.getElementById("page-carretas").innerHTML = `
+    <div class="module-title"><div><h2>🚛 Controle de Carretas</h2><p>Bulk, tank, NF, MRT, material, placa e status de recebimento.</p></div><button class="btn" onclick="openRecord('trucks')">Nova carreta</button></div>
+    <div class="card pad"><div style="overflow:auto"><table><thead><tr><th>Data</th><th>Tipo</th><th>Cliente</th><th>Material</th><th>Placa</th><th>NF</th><th>MRT</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+    ${db.trucks.map((t,i)=>`<tr><td>${t.data}</td><td><b>${t.tipo}</b></td><td>${t.cliente}</td><td>${t.material}</td><td>${t.placa}</td><td>${t.nf}</td><td>${t.mrt}</td><td>${badge(t.status)}</td><td><div class="action-row"><button class="btn secondary mini" onclick="editRecord('trucks',${i})">Editar</button><button class="btn red mini" onclick="deleteRecord('trucks',${i})">Excluir</button></div></td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+function renderQhse(){
+  document.getElementById("page-qhse").innerHTML = `
+    <div class="module-title"><div><h2>🛡️ QHSE e Pendências</h2><p>DDS, APR, inspeções, cartões QHSE, desvios e ações corretivas.</p></div><button class="btn" onclick="openRecord('qhse')">Nova pendência</button></div>
+    <div class="grid two">
+      ${db.qhse.map((q,i)=>`<div class="card pad"><div class="toolbar"><div><h3>${q.item}</h3><div class="muted small">${q.detalhe}</div></div>${badge(q.status)}</div><p class="small"><b>Responsável:</b> ${q.responsavel}</p><div class="action-row"><button class="btn secondary mini" onclick="editRecord('qhse',${i})">Editar</button><button class="btn red mini" onclick="deleteRecord('qhse',${i})">Excluir</button></div></div>`).join("")}
+    </div>`;
+}
+function renderReports(){
+  const report = makeReport();
+  document.getElementById("page-relatorios").innerHTML = `
+    <div class="module-title"><div><h2>📄 Relatórios Inteligentes</h2><p>Gere relatório do dia, passagem de serviço e resumo de pendências.</p></div><button class="btn green" onclick="copyReport()">Copiar relatório</button></div>
+    <div class="grid two">
+      <div class="card pad"><h3>Relatório automático</h3><p class="muted small">Pronto para enviar no WhatsApp ou e-mail.</p><div id="reportBox" class="report-box" style="margin-top:14px">${report}</div></div>
+      <div class="card pad"><h3>Modelos rápidos</h3><div class="cards-list" style="margin-top:14px">
+        <button class="btn secondary" onclick="setReport('passagem')">Gerar passagem de serviço</button>
+        <button class="btn secondary" onclick="setReport('qhse')">Gerar resumo QHSE</button>
+        <button class="btn secondary" onclick="setReport('inventario')">Gerar inventário de tanques</button>
+        <button class="btn secondary" onclick="setReport('carretas')">Gerar recebimento de carretas</button>
+      </div></div>
+    </div>`;
+}
+function makeReport(type="geral"){
+  const today = new Date().toLocaleDateString("pt-BR");
+  if(type==="qhse") return `📋 RESUMO QHSE - ${today}\n\n${db.qhse.map(x=>`• ${x.item}: ${x.status} | Resp.: ${x.responsavel} | ${x.detalhe}`).join("\n")}\n\nRecomendação: tratar pendências abertas antes do início de novas operações críticas.`;
+  if(type==="inventario") return `🛢️ INVENTÁRIO DE TANQUES - ${today}\n\n${db.tanks.map(x=>`• ${x.tag}: ${x.produto} | ${x.volume}/${x.capacidade} bbl | ${x.status}`).join("\n")}`;
+  if(type==="carretas") return `🚛 CONTROLE DE CARRETAS - ${today}\n\n${db.trucks.map(x=>`• ${x.data} | ${x.tipo} | ${x.cliente} | ${x.material} | ${x.placa} | ${x.status}`).join("\n")}`;
+  return `📋 PASSAGEM DE SERVIÇO - ${today}\n\nOPERAÇÕES:\n${db.operations.map(o=>`• ${o.id} | ${o.cliente} - ${o.embarcacao} | ${o.produto} | ${o.quantidade} | Status: ${o.status} | Resp.: ${o.responsavel}`).join("\n")}\n\nPENDÊNCIAS QHSE:\n${db.qhse.filter(x=>x.status!=="Concluído").map(x=>`• ${x.item}: ${x.status} - ${x.detalhe}`).join("\n") || "Sem pendências abertas."}\n\nOBSERVAÇÃO:\n${db.settings?.mensagemPadrao || "Manter registro de horários, fotos, inspeções, QAQC e comunicação com a embarcação."}\n\nAssinatura: ${db.settings?.assinaturaRelatorio || "Controle Operacional"}`;
+}
+function setReport(type){ document.getElementById("reportBox").textContent = makeReport(type); }
+function copyReport(){ navigator.clipboard.writeText(document.getElementById("reportBox").textContent); alert("Relatório copiado!"); }
+function renderTeam(){
+  document.getElementById("page-equipe").innerHTML = `
+    <div class="module-title"><div><h2>👥 Equipe e Acessos</h2><p>Controle de equipe, função, turno e nível operacional.</p></div><button class="btn" onclick="openRecord('team')">Novo membro</button></div>
+    <div class="card pad"><div style="overflow:auto"><table><thead><tr><th>Nome</th><th>Função</th><th>Turno</th><th>Acesso</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+    ${db.team.map((m,i)=>`<tr><td><b>${m.nome}</b></td><td>${m.funcao}</td><td>${m.turno}</td><td>${m.acesso}</td><td>${badge(m.status)}</td><td><div class="action-row"><button class="btn secondary mini" onclick="editRecord('team',${i})">Editar</button><button class="btn red mini" onclick="deleteRecord('team',${i})">Excluir</button></div></td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+
+function renderUsers(){
+  const admin = canManageUsers();
+  const me = currentUser();
+  document.getElementById("page-usuarios").innerHTML = `
+    <div class="module-title">
+      <div>
+        <h2>🔐 Sistema de Usuários</h2>
+        <p>Cadastre usuários, defina perfil de acesso, status e senha de entrada.</p>
+      </div>
+      ${admin ? `<button class="btn" onclick="openRecord('users')">Novo usuário</button>` : `<button class="btn secondary" disabled>Somente administrador</button>`}
+    </div>
+    <div class="notice">
+      <b>Controle de acesso ativo:</b> somente usuários cadastrados e ativos conseguem entrar. 
+      Perfis disponíveis: Administrador, Líder, Operação, Logística, QHSE e Visualização.
+    </div>
+    <div class="grid two">
+      <div class="card pad">
+        <h3>Usuários cadastrados</h3>
+        <p class="muted small">Gerencie acesso da equipe ao painel.</p>
+        <div style="overflow:auto;margin-top:14px">
+          <table>
+            <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Último acesso</th><th>Ações</th></tr></thead>
+            <tbody>
+              ${(db.users || []).map((u,i)=>`
+                <tr>
+                  <td><b>${u.nome}</b>${me && me.email===u.email ? ` <span class="badge blue">Você</span>` : ``}</td>
+                  <td>${u.email}</td>
+                  <td>${u.perfil}</td>
+                  <td>${badge(u.status)}</td>
+                  <td>${u.ultimoAcesso || "-"}</td>
+                  <td>
+                    ${admin ? `
+                      <button class="btn secondary" style="padding:8px 10px" onclick="toggleUserStatus(${i})">${u.status==="Ativo" ? "Inativar" : "Ativar"}</button>
+                      <button class="btn secondary" style="padding:8px 10px" onclick="resetUserPassword(${i})">Senha</button>
+                      <button class="btn red" style="padding:8px 10px" onclick="deleteUser(${i})">Excluir</button>
+                    ` : `<span class="muted tiny">Sem permissão</span>`}
+                  </td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card pad">
+        <h3>Permissões por perfil</h3>
+        <div class="cards-list" style="margin-top:14px">
+          <div class="report-box"><b>Administrador:</b> acesso total, cria usuários, altera senhas e status.</div>
+          <div class="report-box"><b>Líder:</b> visualiza e registra operações, tanques, QHSE, equipe e relatórios.</div>
+          <div class="report-box"><b>Operação:</b> registra operações, tanques e passagem de serviço.</div>
+          <div class="report-box"><b>Logística:</b> foco em carretas, materiais, NF, MRT e recebimentos.</div>
+          <div class="report-box"><b>QHSE:</b> foco em DDS, APR, inspeções, cartões e pendências.</div>
+          <div class="report-box"><b>Visualização:</b> apenas consulta dos dados cadastrados.</div>
+        </div>
+      </div>
+    </div>`;
+}
+function toggleUserStatus(index){
+  if(!canManageUsers()) return alert("Apenas administrador pode alterar status.");
+  const me = currentUser();
+  if(me && db.users[index].email === me.email) return alert("Você não pode inativar o próprio usuário.");
+  db.users[index].status = db.users[index].status === "Ativo" ? "Inativo" : "Ativo";
+  persist(); renderAll();
+}
+function resetUserPassword(index){
+  if(!canManageUsers()) return alert("Apenas administrador pode alterar senha.");
+  const nova = prompt("Digite a nova senha para " + db.users[index].nome + ":");
+  if(!nova || nova.length < 4) return alert("A senha precisa ter pelo menos 4 caracteres.");
+  db.users[index].senha = nova;
+  persist(); renderAll();
+  alert("Senha alterada com sucesso.");
+}
+function deleteUser(index){
+  if(!canManageUsers()) return alert("Apenas administrador pode excluir usuário.");
+  const me = currentUser();
+  if(me && db.users[index].email === me.email) return alert("Você não pode excluir o próprio usuário.");
+  if(!confirm("Deseja realmente excluir este usuário?")) return;
+  db.users.splice(index,1);
+  persist(); renderAll();
+}
+
+
+function renderConfiguracoes(){
+  const s = db.settings || defaultData.settings;
+  const admin = canManageUsers();
+  document.getElementById("page-configuracoes").innerHTML = `
+    <div class="module-title">
+      <div>
+        <h2>⚙️ Configurações</h2>
+        <p>Personalize o sistema, listas de clientes/produtos, tema, relatório e regras de exclusão.</p>
+      </div>
+      <button class="btn green" onclick="saveSettings()" ${admin ? "" : "disabled"}>Salvar configurações</button>
+    </div>
+    ${admin ? "" : `<div class="notice">Somente administrador pode alterar configurações. Seu perfil atual permite apenas visualizar.</div>`}
+    <div class="grid two">
+      <div class="card pad">
+        <h3>Dados do sistema</h3>
+        <div class="form-grid" style="margin-top:14px">
+          <div><label>Nome do sistema</label><input id="cfg_nomeSistema" value="${s.nomeSistema || ""}" ${admin ? "" : "disabled"}></div>
+          <div><label>Unidade / Planta</label><input id="cfg_unidade" value="${s.unidade || ""}" ${admin ? "" : "disabled"}></div>
+          <div><label>Empresa / Contrato</label><input id="cfg_empresa" value="${s.empresa || ""}" ${admin ? "" : "disabled"}></div>
+          <div><label>Tema</label><select id="cfg_tema" ${admin ? "" : "disabled"}><option ${s.tema==="Claro"?"selected":""}>Claro</option><option ${s.tema==="Escuro"?"selected":""}>Escuro</option></select></div>
+          <div><label>Cliente padrão</label><select id="cfg_clientePadrao" ${admin ? "" : "disabled"}>${(s.clientes||[]).map(c=>`<option ${s.clientePadrao===c?"selected":""}>${c}</option>`).join("")}</select></div>
+          <div><label>Permitir exclusão</label><select id="cfg_permitirExclusao" ${admin ? "" : "disabled"}><option ${s.permitirExclusao==="Sim"?"selected":""}>Sim</option><option ${s.permitirExclusao==="Não"?"selected":""}>Não</option></select></div>
+          <div class="wide"><label>Assinatura do relatório</label><input id="cfg_assinaturaRelatorio" value="${s.assinaturaRelatorio || ""}" ${admin ? "" : "disabled"}></div>
+          <div class="wide"><label>Mensagem padrão dos relatórios</label><textarea id="cfg_mensagemPadrao" ${admin ? "" : "disabled"}>${s.mensagemPadrao || ""}</textarea></div>
+        </div>
+      </div>
+      <div class="card pad">
+        <h3>Listas de preenchimento</h3>
+        <p class="muted small">Digite um item por linha. Essas listas alimentam os cadastros.</p>
+        <label>Clientes</label>
+        <textarea id="cfg_clientes" ${admin ? "" : "disabled"}>${(s.clientes||[]).join("\\n")}</textarea>
+        <label>Produtos / Materiais</label>
+        <textarea id="cfg_produtos" ${admin ? "" : "disabled"}>${(s.produtos||[]).join("\\n")}</textarea>
+        <label>Fases / Tipos de operação</label>
+        <textarea id="cfg_fases" ${admin ? "" : "disabled"}>${(s.fases||[]).join("\\n")}</textarea>
+      </div>
+    </div>
+    <div class="card pad" style="margin-top:18px">
+      <h3>Manutenção do sistema</h3>
+      <p class="muted small">Ferramentas locais desta versão.</p>
+      <div class="action-row" style="margin-top:14px">
+        <button class="btn secondary" onclick="exportData()">Exportar banco JSON</button>
+        <button class="btn secondary" onclick="backupLocal()">Gerar backup rápido</button>
+        <button class="btn red" onclick="resetSystem()" ${admin ? "" : "disabled"}>Resetar sistema</button>
+      </div>
+    </div>`;
+}
+function saveSettings(){
+  if(!canManageUsers()) return alert("Somente administrador pode alterar configurações.");
+  const list = id => val(id).split("\\n").map(x=>x.trim()).filter(Boolean);
+  db.settings = {
+    nomeSistema: val("cfg_nomeSistema"),
+    unidade: val("cfg_unidade"),
+    empresa: val("cfg_empresa"),
+    tema: val("cfg_tema"),
+    clientePadrao: val("cfg_clientePadrao"),
+    permitirExclusao: val("cfg_permitirExclusao"),
+    assinaturaRelatorio: val("cfg_assinaturaRelatorio"),
+    mensagemPadrao: val("cfg_mensagemPadrao"),
+    clientes: list("cfg_clientes"),
+    produtos: list("cfg_produtos"),
+    fases: list("cfg_fases")
+  };
+  persist(); renderAll(); showPage("configuracoes");
+  alert("Configurações salvas com sucesso.");
+}
+function backupLocal(){
+  localStorage.setItem("opscontrol_backup_"+Date.now(), JSON.stringify(db));
+  alert("Backup criado no navegador.");
+}
+function resetSystem(){
+  if(!canManageUsers()) return alert("Somente administrador pode resetar.");
+  if(!confirm("Isso vai apagar os dados cadastrados e voltar ao padrão. Deseja continuar?")) return;
+  localStorage.removeItem("opscontrol_db");
+  db = JSON.parse(JSON.stringify(defaultData));
+  persist(); renderAll(); showPage("dashboard");
+}
+
+function renderAI(){
+  document.getElementById("page-ia").innerHTML = `
+    <div class="module-title"><div><h2>🤖 Agente Virtual IA Operacional</h2><p>Assistente para relatórios, checklists, riscos e passagem de serviço.</p></div></div>
+    <div class="ai-layout">
+      <div class="card chat">
+        <div id="messages" class="messages">
+          <div class="msg ai">Olá. Sou o agente IA operacional. Posso gerar passagem de serviço, checklist, resumo QHSE, status dos tanques e recomendações de segurança.</div>
+        </div>
+        <div class="chat-input"><input id="aiInput" placeholder="Pergunte algo para o agente IA..." onkeydown="if(event.key==='Enter')sendAI()"><button class="btn" onclick="sendAI()">Enviar</button></div>
+      </div>
+      <div class="card pad quick">
+        <h3>Comandos rápidos</h3><p class="muted small">Clique para testar.</p><br>
+        <button class="btn secondary" onclick="askAI('Gerar passagem de serviço')">Gerar passagem de serviço</button>
+        <button class="btn secondary" onclick="askAI('Quais pendências QHSE temos?')">Pendências QHSE</button>
+        <button class="btn secondary" onclick="askAI('Criar checklist antes do load de SBM')">Checklist load de SBM</button>
+        <button class="btn secondary" onclick="askAI('Resumir status dos tanques')">Status dos tanques</button>
+      </div>
+    </div>`;
+}
+function askAI(text){ document.getElementById("aiInput").value=text; sendAI(); }
+function sendAI(){
+  const input = document.getElementById("aiInput"); const text = input.value.trim(); if(!text)return;
+  const box = document.getElementById("messages");
+  box.innerHTML += `<div class="msg user">${escapeHtml(text)}</div>`;
+  box.innerHTML += `<div class="msg ai">${escapeHtml(aiAnswer(text))}</div>`;
+  input.value=""; box.scrollTop = box.scrollHeight;
+}
+function aiAnswer(text){
+  const l=text.toLowerCase();
+  if(l.includes("qhse")||l.includes("pend")) return db.qhse.map(x=>`${x.item}: ${x.status} — ${x.detalhe}`).join("\n");
+  if(l.includes("tanque")||l.includes("tk")) return db.tanks.map(x=>`${x.tag}: ${x.produto}, ${x.volume}/${x.capacidade} bbl, status ${x.status}`).join("\n");
+  if(l.includes("checklist")||l.includes("sbm")) return "Checklist recomendado: DDS realizado; APR validada; mangotes certificados; linhas e PSV conferidos; FFR validado; QAQC aprovado; comunicação com embarcação alinhada; responsável definido; registro fotográfico e horários de início/fim.";
+  if(l.includes("passagem")||l.includes("relat")) return makeReport("geral");
+  return "Entendido. Registre cliente, produto, quantidade, tanque/silo, responsável, status, horários, fotos e pendências. Posso transformar isso em relatório, checklist ou passagem de serviço.";
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));}
+function renderAll(){
+  renderDashboard(); renderOperations(); renderTanks(); renderTrucks(); renderQhse(); renderReports(); renderTeam(); renderUsers(); renderConfiguracoes(); renderAI();
+}
+function openModal(id){ document.getElementById(id).classList.remove("hidden"); }
+function closeModal(id){ document.getElementById(id).classList.add("hidden"); }
+function openRecord(type){
+  if(type !== "users" && !canWrite()) return alert("Seu perfil é apenas de visualização.");
+  if(type === "users" && !canManageUsers()) return alert("Apenas administrador pode cadastrar usuários.");
+  currentType = type;
+  editIndex = null;
+  const title = {operations:"Nova operação",tanks:"Novo tanque",trucks:"Nova carreta",qhse:"Nova pendência QHSE",team:"Novo membro",users:"Novo usuário"}[type];
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML = formFor(type);
+  openModal("recordModal");
+}
+function editRecord(type,index){
+  if(type !== "users" && !canWrite()) return alert("Seu perfil é apenas de visualização.");
+  if(type === "users" && !canManageUsers()) return alert("Apenas administrador pode editar usuários.");
+  currentType = type;
+  editIndex = index;
+  const title = {operations:"Editar operação",tanks:"Editar tanque",trucks:"Editar carreta",qhse:"Editar pendência QHSE",team:"Editar membro",users:"Editar usuário"}[type];
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML = formFor(type, getCollection(type)[index]);
+  openModal("recordModal");
+}
+function getCollection(type){
+  return {operations:db.operations,tanks:db.tanks,trucks:db.trucks,qhse:db.qhse,team:db.team,users:db.users}[type];
+}
+function deleteRecord(type,index){
+  if(type !== "users" && !canWrite()) return alert("Seu perfil é apenas de visualização.");
+  if(type === "users" && !canManageUsers()) return alert("Apenas administrador pode excluir usuários.");
+  if((db.settings?.permitirExclusao || "Sim") !== "Sim") return alert("Exclusão bloqueada nas configurações.");
+  if(!confirm("Deseja realmente excluir este registro?")) return;
+  getCollection(type).splice(index,1);
+  persist(); renderAll();
+}
+function formFor(type, item={}){
+  if(type==="operations") return `<div class="form-grid">
+    <div><label>ID</label><input id="f_id" value="${item.id || "OP-"+Math.floor(Math.random()*9000+1000)}"></div>
+    <div><label>Data</label><input id="f_data" value="${item.data || new Date().toLocaleDateString("pt-BR")}"></div>
+    <div><label>Cliente</label><select id="f_cliente">${clientesOptions(item.cliente)}</select></div>
+    <div><label>Embarcação</label><input id="f_embarcacao" value="${item.embarcacao || ""}" placeholder="Nome da embarcação"></div>
+    <div><label>Produto</label><input id="f_produto" list="produtosList" value="${item.produto || ""}" placeholder="Ex: Barita, Brine, SBM"><datalist id="produtosList">${productOptions(item.produto)}</datalist></div>
+    <div><label>Quantidade</label><input id="f_quantidade" value="${item.quantidade || ""}" placeholder="Ex: 850 bbl ou 176 ton"></div>
+    <div><label>Fase</label><select id="f_fase">${faseOptions(item.fase)}</select></div>
+    <div><label>Status</label><select id="f_status"><option ${item.status==="Programada"?"selected":""}>Programada</option><option ${item.status==="Aguardando"?"selected":""}>Aguardando</option><option ${item.status==="Atendendo"?"selected":""}>Atendendo</option><option ${item.status==="Concluído"?"selected":""}>Concluído</option><option ${item.status==="Cancelada"?"selected":""}>Cancelada</option></select></div>
+    <div><label>Responsável</label><input id="f_responsavel" value="${item.responsavel || ""}" placeholder="Nome"></div>
+    <div><label>Risco</label><select id="f_risco"><option ${item.risco==="Baixo"?"selected":""}>Baixo</option><option ${item.risco==="Médio"?"selected":""}>Médio</option><option ${item.risco==="Alto"?"selected":""}>Alto</option></select></div>
+    <div><label>Progresso %</label><input id="f_progresso" type="number" value="${item.progresso ?? 0}"></div>
+    <div class="wide"><label>Observação</label><textarea id="f_observacao">${item.observacao || ""}</textarea></div>
+  </div>`;
+  if(type==="tanks") return `<div class="form-grid">
+    <div><label>Tag</label><input id="f_tag" value="${item.tag || ""}" placeholder="TK-001"></div>
+    <div><label>Fase</label><select id="f_fase"><option ${item.fase==="WBM"?"selected":""}>WBM</option><option ${item.fase==="SBM"?"selected":""}>SBM</option><option ${item.fase==="Bulk"?"selected":""}>Bulk</option></select></div>
+    <div><label>Produto</label><input id="f_produto" list="produtosList" value="${item.produto || ""}"><datalist id="produtosList">${productOptions(item.produto)}</datalist></div>
+    <div><label>Volume bbl</label><input id="f_volume" type="number" value="${item.volume ?? ""}"></div>
+    <div><label>Capacidade bbl</label><input id="f_capacidade" type="number" value="${item.capacidade ?? 1000}"></div>
+    <div><label>Status</label><select id="f_status"><option ${item.status==="Liberado"?"selected":""}>Liberado</option><option ${item.status==="Em circulação"?"selected":""}>Em circulação</option><option ${item.status==="Aguardando QAQC"?"selected":""}>Aguardando QAQC</option><option ${item.status==="Bloqueado"?"selected":""}>Bloqueado</option></select></div>
+  </div>`;
+  if(type==="trucks") return `<div class="form-grid">
+    <div><label>Data</label><input id="f_data" value="${item.data || new Date().toLocaleDateString("pt-BR")}"></div>
+    <div><label>Tipo</label><select id="f_tipo"><option ${item.tipo==="Bulk"?"selected":""}>Bulk</option><option ${item.tipo==="Tank"?"selected":""}>Tank</option></select></div>
+    <div><label>Cliente</label><select id="f_cliente">${clientesOptions(item.cliente)}</select></div>
+    <div><label>Material</label><input id="f_material" list="produtosList" value="${item.material || ""}"><datalist id="produtosList">${productOptions(item.material)}</datalist></div>
+    <div><label>Placa</label><input id="f_placa" value="${item.placa || ""}"></div>
+    <div><label>NF</label><input id="f_nf" value="${item.nf || ""}"></div>
+    <div><label>MRT</label><input id="f_mrt" value="${item.mrt || ""}"></div>
+    <div><label>Status</label><select id="f_status"><option ${item.status==="Programada"?"selected":""}>Programada</option><option ${item.status==="Em inspeção"?"selected":""}>Em inspeção</option><option ${item.status==="Recebida"?"selected":""}>Recebida</option><option ${item.status==="Cancelada"?"selected":""}>Cancelada</option></select></div>
+  </div>`;
+  if(type==="qhse") return `<div class="form-grid">
+    <div><label>Item</label><input id="f_item" value="${item.item || ""}" placeholder="Ex: APR da operação"></div>
+    <div><label>Status</label><select id="f_status"><option ${item.status==="Aberto"?"selected":""}>Aberto</option><option ${item.status==="Pendente"?"selected":""}>Pendente</option><option ${item.status==="Concluído"?"selected":""}>Concluído</option></select></div>
+    <div><label>Responsável</label><input id="f_responsavel" value="${item.responsavel || ""}"></div>
+    <div class="wide"><label>Detalhe</label><textarea id="f_detalhe">${item.detalhe || ""}</textarea></div>
+  </div>`;
+  if(type==="users") return `<div class="form-grid">
+    <div><label>Nome</label><input id="f_nome" value="${item.nome || ""}" placeholder="Nome do usuário"></div>
+    <div><label>E-mail</label><input id="f_email" value="${item.email || ""}" placeholder="email@empresa.com"></div>
+    <div><label>Senha</label><input id="f_senha" value="${item.senha || "123456"}"></div>
+    <div><label>Perfil</label><select id="f_perfil"><option ${item.perfil==="Administrador"?"selected":""}>Administrador</option><option ${item.perfil==="Líder"?"selected":""}>Líder</option><option ${item.perfil==="Operação"?"selected":""}>Operação</option><option ${item.perfil==="Logística"?"selected":""}>Logística</option><option ${item.perfil==="QHSE"?"selected":""}>QHSE</option><option ${item.perfil==="Visualização"?"selected":""}>Visualização</option></select></div>
+    <div><label>Status</label><select id="f_status"><option ${item.status==="Ativo"?"selected":""}>Ativo</option><option ${item.status==="Inativo"?"selected":""}>Inativo</option></select></div>
+  </div>`;
+  if(type==="team") return `<div class="form-grid">
+    <div><label>Nome</label><input id="f_nome" value="${item.nome || ""}"></div>
+    <div><label>Função</label><input id="f_funcao" value="${item.funcao || ""}"></div>
+    <div><label>Turno</label><input id="f_turno" value="${item.turno || ""}" placeholder="07h às 19h"></div>
+    <div><label>Acesso</label><select id="f_acesso"><option ${item.acesso==="Administrador"?"selected":""}>Administrador</option><option ${item.acesso==="Supervisor"?"selected":""}>Supervisor</option><option ${item.acesso==="Operação"?"selected":""}>Operação</option><option ${item.acesso==="Logística"?"selected":""}>Logística</option><option ${item.acesso==="QHSE"?"selected":""}>QHSE</option><option ${item.acesso==="Visualização"?"selected":""}>Visualização</option></select></div>
+    <div><label>Status</label><select id="f_status"><option ${item.status==="Ativo"?"selected":""}>Ativo</option><option ${item.status==="Inativo"?"selected":""}>Inativo</option></select></div>
+  </div>`;
+}
+function val(id){ return document.getElementById(id)?.value || ""; }
+function saveRecord(){
+  let obj = null;
+  if(currentType==="operations") obj = {id:val("f_id"),data:val("f_data"),cliente:val("f_cliente"),embarcacao:val("f_embarcacao"),produto:val("f_produto"),quantidade:val("f_quantidade"),fase:val("f_fase"),status:val("f_status"),responsavel:val("f_responsavel"),risco:val("f_risco"),progresso:Number(val("f_progresso")||0),observacao:val("f_observacao")};
+  if(currentType==="tanks") obj = {tag:val("f_tag"),fase:val("f_fase"),produto:val("f_produto"),volume:Number(val("f_volume")||0),capacidade:Number(val("f_capacidade")||1000),status:val("f_status")};
+  if(currentType==="trucks") obj = {data:val("f_data"),tipo:val("f_tipo"),cliente:val("f_cliente"),material:val("f_material"),placa:val("f_placa"),nf:val("f_nf"),mrt:val("f_mrt"),status:val("f_status")};
+  if(currentType==="qhse") obj = {item:val("f_item"),status:val("f_status"),responsavel:val("f_responsavel"),detalhe:val("f_detalhe")};
+  if(currentType==="team") obj = {nome:val("f_nome"),funcao:val("f_funcao"),turno:val("f_turno"),acesso:val("f_acesso"),status:val("f_status")};
+  if(currentType==="users"){
+    if(!canManageUsers()) return alert("Apenas administrador pode cadastrar usuários.");
+    const email = val("f_email").trim().toLowerCase();
+    if(!val("f_nome").trim() || !email || !val("f_senha").trim()) return alert("Preencha nome, e-mail e senha.");
+    const duplicate = (db.users || []).some((u,i) => u.email.toLowerCase() === email && i !== editIndex);
+    if(duplicate) return alert("Já existe um usuário com este e-mail.");
+    obj = {id: editIndex !== null ? db.users[editIndex].id : "USR-"+String(Date.now()).slice(-6),nome:val("f_nome"),email,senha:val("f_senha"),perfil:val("f_perfil"),status:val("f_status"),ultimoAcesso: editIndex !== null ? db.users[editIndex].ultimoAcesso : ""};
+  }
+  const col = getCollection(currentType);
+  if(editIndex !== null) col[editIndex] = obj;
+  else col.push(obj);
+  persist(); closeModal("recordModal"); renderAll(); showPage(currentPage);
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const a = document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="opscontrol-dados.json"; a.click();
+}
+window.addEventListener("load",()=>{
+  applySettings();
+  const user = localStorage.getItem("opscontrol_user");
+  if(user){
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("appPage").classList.remove("hidden");
+    const u = currentUser();
+    document.getElementById("userPill").textContent = u ? `${u.nome} • ${u.perfil}` : user;
+    renderAll();
+  }
+});
+</script>
+</body>
+</html>
